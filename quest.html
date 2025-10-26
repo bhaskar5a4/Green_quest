@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco-Warriors: Gamified Learning Platform</title>
+
+    <style>
+         :root {
+            --primary-color: #28a745;
+            --secondary-color: #17a2b8;
+            --tertiary-color: #ffc107;
+            --background-color: #e9f7ef;
+            --card-background: #ffffff;
+            --border-color: #c8e6c9;
+            --text-color: #343a40;
+            --danger-color: #dc3545;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        nav span {
+            color: white;
+            margin-right: 25px;
+            font-size: 1.1em;
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.2s;
+            font-weight: 500;
+        }
+        
+        nav span:hover {
+            color: var(--tertiary-color);
+        }
+        
+        .view {
+            display: none;
+            padding: 30px;
+            max-width: 1000px;
+            margin: 40px auto;
+            background: var(--card-background);
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        .view.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        
+        form div {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        textarea,
+        input[type="file"],
+        select {
+            padding: 12px;
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-right: 10px;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        
+        button:hover {
+            background-color: #1e8438;
+            transform: translateY(-1px);
+        }
+        
+        #action-submit,
+        #log-action-btn {
+            background-color: var(--secondary-color);
+        }
+        
+        #action-submit:hover,
+        #log-action-btn:hover {
+            background-color: #117a8b;
+        }
+        
+        .module {
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            background: #f8fff8;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+        
+        .module:hover:not(.disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .module h3 {
+            margin: 0;
+            font-size: 1.4em;
+            color: var(--primary-color);
+        }
+        
+        .module p {
+            margin: 5px 0 0 0;
+            color: #495057;
+            font-size: 0.95em;
+            flex-grow: 1;
+            padding-left: 30px;
+        }
+        
+        .module.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .module.disabled button {
+            background-color: #6c757d !important;
+            pointer-events: none;
+        }
+        
+        .stats-summary {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .stats-summary div {
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 30%;
+            background-color: #fff;
+        }
+        
+        .stats-summary p {
+            font-size: 2.5em;
+            color: var(--tertiary-color);
+            font-weight: bold;
+            margin: 0;
+        }
+        
+        #progress-points {
+            color: var(--tertiary-color);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th,
+        td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #e9f7ef;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .current-user-row {
+            background-color: #ffeeb3;
+            font-weight: bold;
+            color: #856404;
+            border-left: 5px solid var(--tertiary-color);
+        }
+        
+        #eco-action-form h3 {
+            margin-top: 0;
+            color: var(--secondary-color);
+        }
+        
+        #log-action-btn {
+            margin-top: 20px;
+        }
+        
+        .community-event {
+            border: 1px solid #cce5ff;
+            background-color: #e6f7ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--secondary-color);
+        }
+        
+        .quiz-question {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: #fff;
+        }
+        
+        .quiz-question h4 {
+            margin-top: 0;
+            color: var(--secondary-color);
+        }
+        
+        .quiz-section {
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 2px solid var(--primary-color);
+            border-radius: 10px;
+            background: #f8fff8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <nav>
+            <span onclick="showView('dashboard')">Modules & Levels 🌳</span>
+            <span onclick="showView('actions')">Eco-Actions ♻️</span>
+            <span onclick="showView('leaderboard')">Leaderboards 🏆</span>
+            <span onclick="showView('progress')">My Progress 📈</span>
+            <span onclick="showView('community')">Community Hub 📣</span>
+            <span onclick="showProfile()">Profile 👤</span>
+            <span id="nav-auth" onclick="handleAuthClick()">Login / Logout</span>
+        </nav>
+    </header>
+
+    <div id="login-view" class="view active">
+        <h2>GreenQuest – Gamified Environmental Learning Platform</h2>
+        <form id="login-form">
+            <div><label for="login-email">Email:</label><input type="email" id="login-email" required></div>
+            <div><label for="login-password">Password:</label><input type="password" id="login-password" required></div>
+            <button type="button" onclick="handleLogin()">Log In</button>
+        </form>
+        <p>New Student? <a href="#" onclick="showView('signup')">Sign Up</a></p>
+    </div>
+
+    <div id="signup-view" class="view">
+        <h2>Eco-Warrior Registration</h2>
+        <form id="signup-form">
+            <div><label for="signup-username">Name:</label><input type="text" id="signup-username" required></div>
+            <div><label for="signup-email">Email:</label><input type="email" id="signup-email" required></div>
+            <div><label for="signup-password">Password:</label><input type="password" id="signup-password" required></div>
+            <button type="button" onclick="handleSignup()">Sign Up</button>
+        </form>
+        <p>Already registered? <a href="#" onclick="showView('login')">Log In</a></p>
+    </div>
+
+    <div id="dashboard-view" class="view">
+        <h2 id="dashboard-welcome">Welcome, Eco-Warrior!</h2>
+        <p>The **Core Curriculum** is tested via a single, comprehensive **Eco-Assessment** below. You must achieve a certain number of correct answers to pass each level.</p>
+
+        <div class="module" id="module-1">
+            <h3>Level 1: Waste Management Fundamentals</h3>
+            <p>Topics: Recycling, Composting, Reduce/Reuse. Status: **Not Started**</p>
+        </div>
+
+        <div class="module" id="module-2">
+            <h3>Level 2: Biodiversity & Ecosystems</h3>
+            <p>Topics: Local Flora & Fauna, Habitat Protection. Status: **Locked**</p>
+        </div>
+
+        <div class="module disabled" id="module-3">
+            <h3>Level 3: Renewable Energy Sources</h3>
+            <p>Topics: Solar, Wind, Hydro Power. Status: **Locked**</p>
+        </div>
+        <div style="text-align: center; margin-top: 30px;">
+            <button onclick="startComprehensiveChallenge()" style="padding: 15px 30px; font-size: 1.2em; background-color: var(--secondary-color);">Start Eco-Assessment (All Levels)</button>
+        </div>
+    </div>
+
+    <div id="challenge-view" class="view">
+        <form id="comprehensive-quiz-form">
+            <h2>The Comprehensive Eco-Assessment 📝</h2>
+            <p>Answer all questions to earn points and complete modules. **Target: 7/9 correct to pass each level.**</p>
+        </form>
+    </div>
+
+    <div id="actions-view" class="view">
+        <h2>Eco-Action Challenges 🌍</h2>
+        <p>Earn **bonus EcoPoints** by completing real-world tasks and logging them below.</p>
+
+        <form id="eco-action-form">
+            <h3>Log a Real-World Eco-Action</h3>
+            <div>
+                <label for="action-type">Action Type:</label>
+                <select id="action-type">
+                    <option value="50">Recycling Drive (50 Pts)</option>
+                    <option value="100">Planting a Tree (100 Pts)</option>
+                    <option value="25">Plastic-Free Day (25 Pts)</option>
+                    <option value="75">Carpooling for a Week (75 Pts)</option>
+                </select>
+            </div>
+            <div>
+                <label for="action-proof">Proof (Photo or Geo-tag URL):</label>
+                <input type="file" id="action-proof">
+            </div>
+            <div>
+                <label for="action-notes">Notes/Reflection:</label>
+                <textarea id="action-notes" rows="3"></textarea>
+            </div>
+            <button type="button" id="log-action-btn" onclick="logEcoAction()">Log Action & Claim Points</button>
+        </form>
+    </div>
+
+    <div id="progress-view" class="view">
+        <h2><span id="progress-username">My</span> Progress Dashboard 📊</h2>
+
+        <section class="stats-summary">
+            <div>
+                <h3>Total EcoPoints</h3>
+                <p id="progress-points">0</p>
+            </div>
+            <div>
+                <h3>Modules Completed</h3>
+                <p id="progress-modules">0/3</p>
+            </div>
+            <div>
+                <h3>Eco-Actions Logged</h3>
+                <p id="progress-actions">0</p>
+            </div>
+        </section>
+
+        <h3>Module Completion Progress</h3>
+        <progress id="module-progress" value="0" max="3" style="width: 100%; height: 25px;"></progress>
+        <p><span id="progress-percent">0%</span> of core levels complete.</p>
+    </div>
+
+    <div id="profile-view" class="view">
+        <h2>My Profile</h2>
+        <p><strong>Name:</strong> <span id="profile-name"></span></p>
+        <p><strong>Email:</strong> <span id="profile-email"></span></p>
+        <p><strong>Total EcoPoints:</strong> <span id="profile-points"></span></p>
+        <p><strong>Modules Completed:</strong> <span id="profile-modules"></span></p>
+        <p><strong>Eco-Actions Logged:</strong> <span id="profile-actions"></span></p>
+        <button onclick="showView('dashboard')">Back to Dashboard</button>
+    </div>
+
+    <div id="leaderboard-view" class="view">
+        <h2>School-Wide Eco-Leaderboard 🏆</h2>
+        <p>Ranked by total **EcoPoints** earned from modules and actions.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Eco-Warrior Name</th>
+                    <th>EcoPoints</th>
+                    <th>Modules Comp.</th>
+                </tr>
+            </thead>
+            <tbody id="leaderboard-data">
+            </tbody>
+        </table>
+    </div>
+
+    <div id="community-view" class="view">
+        <h2>Community Hub & Events 📢</h2>
+        <p>Check out the latest sustainability initiatives and contests posted by local schools and NGOs.</p>
+
+        <div class="community-event">
+            <h3>Tree Planting Day at City Park - [Green Earth NGO]</h3>
+            <p>Date: Sat, Nov 10th | Time: 9:00 AM | Join the team to plant 500 saplings. **EcoContest Points:** 200!</p>
+        </div>
+
+        <div class="community-event">
+            <h3>Plastic Clean-Up Competition - [School Eco-Club]</h3>
+            <p>Ends: Fri, Nov 15th | Log the weight of plastic you collect for a chance to win a prize!</p>
+        </div>
+
+        <button onclick="alert('Simulated form to post a new event.')">Post New Event/Contest</button>
+    </div>
+
+    <script>
+        // Global Data
+        let globalUsers = [{
+            name: "Anya Sharma",
+            email: "anya@school.edu",
+            points: 2500,
+            modules: 3,
+            actions: 8,
+            isCurrentUser: false
+        }, {
+            name: "Ben Carter",
+            email: "ben@school.edu",
+            points: 1800,
+            modules: 2,
+            actions: 5,
+            isCurrentUser: false
+        }];
+        let currentUser = null;
+
+        // Expanded Module Questions (9 questions per module)
+        const moduleQuestions = {
+            1: [ // Level 1: Waste Management Fundamentals (9 Questions)
+                {
+                    id: 'q1-1',
+                    module: 1,
+                    question: "Which of these is not part of the 3Rs (Reduce, Reuse, Recycle)?",
+                    options: ["Reduce", "Reuse", "Refill", "Recycle"],
+                    answer: "Refill"
+                }, {
+                    id: 'q1-2',
+                    module: 1,
+                    question: "What is the best method for disposing of organic food waste?",
+                    options: ["Incineration", "Landfilling", "Composting", "Recycling"],
+                    answer: "Composting"
+                }, {
+                    id: 'q1-3',
+                    module: 1,
+                    question: "Which material takes the longest to decompose in a landfill?",
+                    options: ["Paper", "Banana peel", "Plastic bottle", "Cotton cloth"],
+                    answer: "Plastic bottle"
+                }, {
+                    id: 'q1-4',
+                    module: 1,
+                    question: "Reusing items is preferable to recycling because it saves:",
+                    options: ["Time only", "Money only", "Energy and raw materials", "Water only"],
+                    answer: "Energy and raw materials"
+                }, {
+                    id: 'q1-5',
+                    module: 1,
+                    question: "Which symbol indicates that a product is recyclable?",
+                    options: ["A solid circle", "A loop of arrows", "A crossed-out trash can", "A flame icon"],
+                    answer: "A loop of arrows"
+                }, {
+                    id: 'q1-6',
+                    module: 1,
+                    question: "What is 'Pre-cycling'?",
+                    options: ["Cleaning materials before recycling", "Buying products with minimal packaging", "Processing materials in a factory", "A form of composting"],
+                    answer: "Buying products with minimal packaging"
+                }, {
+                    id: 'q1-7',
+                    module: 1,
+                    question: "Which item should generally NOT be put in a standard recycling bin?",
+                    options: ["Aluminum cans", "Cardboard boxes", "Styrofoam containers", "Glass jars"],
+                    answer: "Styrofoam containers"
+                }, {
+                    id: 'q1-8',
+                    module: 1,
+                    question: "The goal of 'Reduce' in the 3Rs is primarily to:",
+                    options: ["Save money on waste services", "Decrease the amount of waste created", "Increase the life of the landfill", "Improve air quality"],
+                    answer: "Decrease the amount of waste created"
+                }, {
+                    id: 'q1-9',
+                    module: 1,
+                    question: "What is the process of converting waste materials into reusable materials?",
+                    options: ["Incineration", "Composting", "Landfilling", "Recycling"],
+                    answer: "Recycling"
+                }
+            ],
+            2: [ // Level 2: Biodiversity & Ecosystems (9 Questions)
+                {
+                    id: 'q2-1',
+                    module: 2,
+                    question: "What is the term for the variety of life in a particular habitat or ecosystem?",
+                    options: ["Biomass", "Biogeography", "Biodiversity", "Biotechnology"],
+                    answer: "Biodiversity"
+                }, {
+                    id: 'q2-2',
+                    module: 2,
+                    question: "Which major threat is primarily responsible for the decline of species worldwide?",
+                    options: ["Volcanic eruptions", "Habitat loss", "Ozone depletion", "Tsunami"],
+                    answer: "Habitat loss"
+                }, {
+                    id: 'q2-3',
+                    module: 2,
+                    question: "What are 'native species'?",
+                    options: ["Species that migrate annually", "Species introduced by humans", "Species that naturally live in a specific region", "Species that live in water"],
+                    answer: "Species that naturally live in a specific region"
+                }, {
+                    id: 'q2-4',
+                    module: 2,
+                    question: "An ecosystem is defined as the interactions between:",
+                    options: ["Humans and animals", "Non-living components only", "Living (biotic) and non-living (abiotic) components", "Plants only"],
+                    answer: "Living (biotic) and non-living (abiotic) components"
+                }, {
+                    id: 'q2-5',
+                    module: 2,
+                    question: "Which human action directly contributes to overfishing?",
+                    options: ["Using a bicycle for transport", "Planting a vegetable garden", "Fishing with huge nets that catch non-target species", "Recycling paper"],
+                    answer: "Fishing with huge nets that catch non-target species"
+                }, {
+                    id: 'q2-6',
+                    module: 2,
+                    question: "What is a 'keystone species'?",
+                    options: ["A species with a bright color", "A species that eats only insects", "A species whose removal significantly alters the ecosystem", "A species that lives in caves"],
+                    answer: "A species whose removal significantly alters the ecosystem"
+                }, {
+                    id: 'q2-7',
+                    module: 2,
+                    question: "Why is the Amazon rainforest important globally?",
+                    options: ["It provides most of the world's freshwater", "It is a major oil reserve", "It regulates global climate and hosts immense biodiversity", "It is the source of all human food"],
+                    answer: "It regulates global climate and hosts immense biodiversity"
+                }, {
+                    id: 'q2-8',
+                    module: 2,
+                    question: "Pollution of rivers is an example of a threat to which type of biodiversity?",
+                    options: ["Genetic diversity", "Species diversity", "Ecosystem diversity", "Cultural diversity"],
+                    answer: "Ecosystem diversity"
+                }, {
+                    id: 'q2-9',
+                    module: 2,
+                    question: "Which of the following is an invasive species?",
+                    options: ["Dolphin", "Lion", "Zebra mussel (in North America)", "Oak tree"],
+                    answer: "Zebra mussel (in North America)"
+                }
+            ],
+            3: [ // Level 3: Renewable Energy Sources (9 Questions)
+                {
+                    id: 'q3-1',
+                    module: 3,
+                    question: "Which of these is a non-renewable energy source?",
+                    options: ["Solar", "Wind", "Natural Gas", "Hydro Power"],
+                    answer: "Natural Gas"
+                }, {
+                    id: 'q3-2',
+                    module: 3,
+                    question: "The primary source of energy for solar panels is:",
+                    options: ["The moon's light", "The Earth's core heat", "The Sun's radiation", "Fossil fuels"],
+                    answer: "The Sun's radiation"
+                }, {
+                    id: 'q3-3',
+                    module: 3,
+                    question: "What is the main environmental benefit of wind energy?",
+                    options: ["It is cheap to install everywhere", "It produces no greenhouse gas emissions during operation", "It is only available at night", "It provides unlimited power in all weather"],
+                    answer: "It produces no greenhouse gas emissions during operation"
+                }, {
+                    id: 'q3-4',
+                    module: 3,
+                    question: "Hydropower generates electricity using the energy from:",
+                    options: ["Ocean waves", "Burning wood", "Flowing water", "The magnetic field"],
+                    answer: "Flowing water"
+                }, {
+                    id: 'q3-5',
+                    module: 3,
+                    question: "Geothermal energy harnesses heat from which source?",
+                    options: ["The atmosphere", "The Earth's interior", "Sunlight collected on rooftops", "Burning coal underground"],
+                    answer: "The Earth's interior"
+                }, {
+                    id: 'q3-6',
+                    module: 3,
+                    question: "Which renewable energy source often faces criticism for its potential impact on bird migration?",
+                    options: ["Solar farms", "Hydroelectric dams", "Biomass plants", "Wind turbines"],
+                    answer: "Wind turbines"
+                }, {
+                    id: 'q3-7',
+                    module: 3,
+                    question: "Biofuels are derived from:",
+                    options: ["Petroleum", "Plant and animal matter", "Uranium ore", "Water vapor"],
+                    answer: "Plant and animal matter"
+                }, {
+                    id: 'q3-8',
+                    module: 3,
+                    question: "What is the meaning of 'carbon neutral'?",
+                    options: ["Using only non-renewable energy", "Releasing more CO2 than is absorbed", "Achieving a net-zero release of carbon dioxide emissions", "Using carbon only in industrial processes"],
+                    answer: "Achieving a net-zero release of carbon dioxide emissions"
+                }, {
+                    id: 'q3-9',
+                    module: 3,
+                    question: "What major environmental concern is associated with the burning of fossil fuels?",
+                    options: ["Acid rain", "Global warming (Climate Change)", "Ozone depletion", "Water pollution"],
+                    answer: "Global warming (Climate Change)"
+                }
+            ]
+        };
+
+        const QUESTIONS_PER_LEVEL = 9;
+        const PASS_THRESHOLD = 7; // Must get 7 out of 9 correct to pass a level
+        const POINTS_PER_LEVEL = 500; // Points awarded for completing a level
+
+        // --- View Switch ---
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+            const newView = document.getElementById(viewId + '-view');
+            if (newView) newView.classList.add('active');
+
+            if (['dashboard', 'progress', 'leaderboard', 'actions', 'profile'].includes(viewId) && !currentUser) {
+                alert('Please log in to access the platform features.');
+                showView('login');
+                return;
+            }
+
+            if (viewId === 'progress') updateProgressView();
+            if (viewId === 'leaderboard') updateLeaderboardView();
+            if (viewId === 'dashboard') updateDashboardModules();
+        }
+
+        // --- Authentication ---
+        function handleLogin() {
+            const email = document.getElementById('login-email').value;
+            if (!email) return alert('Please enter your email.');
+
+            let existingUser = globalUsers.find(u => u.email === email);
+            if (!existingUser) {
+                currentUser = {
+                    name: email.split('@')[0].toUpperCase(),
+                    email: email,
+                    points: 0,
+                    modules: 0,
+                    actions: 0,
+                    isCurrentUser: true
+                };
+                globalUsers.push(currentUser);
+            } else {
+                currentUser = existingUser;
+                currentUser.isCurrentUser = true;
+            }
+            alert(`Login successful! Welcome, ${currentUser.name}!`);
+            document.getElementById('dashboard-welcome').textContent = `Welcome, Eco-Warrior ${currentUser.name}!`;
+            document.getElementById('nav-auth').textContent = 'Logout';
+            showView('dashboard');
+        }
+
+        function handleSignup() {
+            const name = document.getElementById('signup-username').value;
+            const email = document.getElementById('signup-email').value;
+            if (globalUsers.find(u => u.email === email)) return alert('Account already exists. Please log in.');
+            if (name && email) {
+                // Simplified registration
+                globalUsers.push({
+                    name: name.toUpperCase(),
+                    email: email,
+                    points: 0,
+                    modules: 0,
+                    actions: 0,
+                    isCurrentUser: false
+                });
+                alert('Registration successful! Please log in.');
+                showView('login');
+            }
+        }
+
+        function handleAuthClick() {
+            if (currentUser) {
+                currentUser.isCurrentUser = false;
+                currentUser = null;
+                document.getElementById('nav-auth').textContent = 'Login / Logout';
+                alert('You have been logged out.');
+                showView('login');
+            } else showView('login');
+        }
+
+        function showProfile() {
+            if (!currentUser) return alert('Please log in.');
+            document.getElementById('profile-name').textContent = currentUser.name;
+            document.getElementById('profile-email').textContent = currentUser.email;
+            document.getElementById('profile-points').textContent = currentUser.points;
+            document.getElementById('profile-modules').textContent = currentUser.modules;
+            document.getElementById('profile-actions').textContent = currentUser.actions;
+            showView('profile');
+        }
+
+        // --- Dashboard Module Status ---
+        function updateDashboardModules() {
+            document.querySelectorAll('.module').forEach(mod => {
+                const id = parseInt(mod.id.split('-')[1]);
+                if (!currentUser) return;
+
+                let status;
+
+                if (currentUser.modules >= id) {
+                    status = "Completed";
+                } else if (currentUser.modules === id - 1) {
+                    status = "Ready to Unlock";
+                } else {
+                    status = "Locked";
+                }
+
+                mod.querySelector('p').innerHTML = `Topics: ${mod.querySelector('h3').textContent.split(':')[1]} Status: <b>${status}</b>`;
+
+                // Remove the start quiz buttons since the action is now centralized
+                const btn = mod.querySelector('button');
+                if (btn) mod.removeChild(btn);
+            });
+        }
+
+        // --- Comprehensive Quiz Logic ---
+
+        function startComprehensiveChallenge() {
+            const quizForm = document.getElementById('comprehensive-quiz-form');
+            quizForm.innerHTML = '<h2>The Comprehensive Eco-Assessment 📝</h2><p>Answer all questions to earn points and complete modules. **Target: ' + PASS_THRESHOLD + '/' + QUESTIONS_PER_LEVEL + ' correct to pass each level.**</p>';
+
+            let allQuestions = [];
+            // Dynamically combine questions from all levels
+            for (let i = 1; i <= 3; i++) {
+                allQuestions = allQuestions.concat(moduleQuestions[i]);
+            }
+
+            allQuestions.forEach((challenge, index) => {
+                const qNum = index + 1;
+                let html = `<div class="quiz-section"><h4>Level ${challenge.module} Question ${qNum}</h4>`;
+                html += `<div class="quiz-question">`;
+                html += `<p style="font-size: 1.1em; font-weight: bold;">${challenge.question}</p>`;
+
+                challenge.options.forEach((opt, idx) => {
+                    html += `<div><input type="radio" name="answer-${challenge.id}" id="opt-${challenge.id}-${idx}" value="${opt}" style="margin-right: 10px;" required><label for="opt-${challenge.id}-${idx}">${opt}</label></div>`;
+                });
+                // Store the correct answer data attribute for later evaluation
+                html += `<input type="hidden" data-correct-answer="${challenge.answer.replace(/"/g, '&quot;')}" data-module-id="${challenge.module}">`;
+                html += `</div></div>`;
+                quizForm.innerHTML += html;
+            });
+
+            // Add the submit button at the end
+            quizForm.innerHTML += `<button type="button" onclick="submitComprehensiveChallenge()">Submit Eco-Assessment</button>`;
+            quizForm.innerHTML += `<button type="button" onclick="showView('dashboard')" style="background-color: #6c757d;">Back to Dashboard</button>`;
+
+            showView('challenge');
+        }
+
+
+        function submitComprehensiveChallenge() {
+            if (!currentUser) return alert("Please log in first.");
+
+            const quizForm = document.getElementById('comprehensive-quiz-form');
+            const hiddenInputs = quizForm.querySelectorAll('input[type="hidden"]');
+
+            // Score tracking per module
+            let scores = {
+                1: 0,
+                2: 0,
+                3: 0
+            };
+            let totalCorrect = 0;
+            let totalQuestions = hiddenInputs.length;
+            let passedLevels = [];
+            let pointsEarned = 0;
+
+            // 1. Evaluate Answers
+            hiddenInputs.forEach(input => {
+                const questionId = input.previousElementSibling.querySelector('input[type="radio"]').name;
+                const moduleId = parseInt(input.getAttribute('data-module-id'));
+                const correctAnswer = input.getAttribute('data-correct-answer');
+                const selected = document.querySelector(`input[name="${questionId}"]:checked`);
+
+                if (selected && selected.value === correctAnswer) {
+                    scores[moduleId]++;
+                    totalCorrect++;
+                }
+            });
+
+            // 2. Determine Level Completion and Award Points
+            let completionMessage = `Assessment Results (Total Correct: ${totalCorrect}/${totalQuestions}):\n\n`;
+
+            for (let m = 1; m <= 3; m++) {
+                const score = scores[m];
+                const isPassed = score >= PASS_THRESHOLD;
+                completionMessage += `Level ${m} Score: ${score}/${QUESTIONS_PER_LEVEL}. Status: ${isPassed ? 'PASSED ✅' : 'FAILED ❌'}\n`;
+
+                if (isPassed && currentUser.modules < m) {
+                    // Only award points and update module count if they are completing a NEW level
+                    currentUser.modules = m;
+                    pointsEarned += POINTS_PER_LEVEL;
+                    passedLevels.push(m);
+                } else if (isPassed && currentUser.modules >= m) {
+                    // Give bonus points for retaking and passing a completed level
+                    pointsEarned += POINTS_PER_LEVEL * 0.2; // 20% bonus for mastery
+                }
+            }
+
+            currentUser.points += Math.round(pointsEarned);
+
+            completionMessage += `\nPoints Awarded: ${Math.round(pointsEarned)} EcoPoints.`;
+            completionMessage += `\nNew Highest Level Achieved: ${currentUser.modules}.`;
+
+            alert(completionMessage);
+
+            // 3. Update Views
+            updateDashboardModules();
+            showView('progress');
+        }
+
+        // --- Eco-Actions ---
+        function logEcoAction() {
+            if (!currentUser) return;
+            const actionType = document.getElementById('action-type');
+            const points = parseInt(actionType.value) || 0;
+            const proof = document.getElementById('action-proof').files.length;
+            if (proof === 0) return alert('Please upload photo proof (simulated for this demo).');
+            currentUser.points += points;
+            currentUser.actions += 1;
+            alert(`Action Logged! Claimed ${points} bonus EcoPoints. Total: ${currentUser.points}.`);
+            document.getElementById('action-notes').value = '';
+            document.getElementById('action-proof').value = '';
+            showView('progress');
+        }
+
+        // --- Progress & Leaderboard ---
+        function updateProgressView() {
+            if (!currentUser) return;
+            document.getElementById('progress-username').textContent = currentUser.name + "'s";
+            document.getElementById('progress-points').textContent = currentUser.points;
+            document.getElementById('progress-modules').textContent = `${currentUser.modules}/3`;
+            document.getElementById('progress-actions').textContent = currentUser.actions;
+            const totalModules = 3;
+            const percent = (currentUser.modules / totalModules) * 100;
+            document.getElementById('module-progress').value = currentUser.modules;
+            document.getElementById('module-progress').max = totalModules;
+            document.getElementById('progress-percent').textContent = `${Math.round(percent)}%`;
+            updateDashboardModules();
+        }
+
+        function updateLeaderboardView() {
+            const sortedUsers = globalUsers.sort((a, b) => b.points - a.points);
+            const tbody = document.getElementById('leaderboard-data');
+            tbody.innerHTML = '';
+            sortedUsers.forEach((user, idx) => {
+                const row = tbody.insertRow();
+                if (user.isCurrentUser) row.className = 'current-user-row';
+                row.insertCell().textContent = idx + 1;
+                row.insertCell().textContent = user.isCurrentUser ? `${user.name} (You)` : user.name;
+                row.insertCell().textContent = user.points;
+                row.insertCell().textContent = user.modules;
+            });
+        }
+
+        // INITIAL
+        showView('login');
+    </script>
+</body>
+
+</html>
